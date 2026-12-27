@@ -3,251 +3,291 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nexus Study — Graph, Tutor & Flashcards</title>
+  <title>Nexus — Concept Graph, Tutor & Flashcards</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="brand">
+  <!-- Slim Top Navigation -->
+  <header class="navbar">
+    <div class="nav-left">
+      <button id="btn-home" class="brand" title="Back to Map">
         <span class="brand-dot"></span>
-        <h1>NEXUS</h1>
-      </div>
+        <span>NEXUS</span>
+      </button>
+      <div class="divider-v"></div>
+      <div id="subject-pills" class="subject-pills"></div>
+      <button id="btn-add-subject" class="pill-add" title="Add Subject">+</button>
+    </div>
 
-      <div class="sidebar-section">
-        <div class="section-header">
-          <span>SUBJECTS</span>
-          <button id="btn-add-subject" class="icon-btn" title="Add Subject">+</button>
+    <div class="nav-right">
+      <button id="btn-open-ingest" class="btn-ghost">+ Notes / PDF</button>
+      <button id="btn-nav-flashcards" class="btn-outline">
+        Flashcards <span id="due-badge" class="badge">0</span>
+      </button>
+      <button id="btn-open-settings" class="icon-btn" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <main class="stage">
+      <!-- SCREEN 1: CONCEPT MAP (HOME) -->
+      <section id="screen-map" class="screen active">
+        <div class="hero-bar">
+          <div>
+            <h1 id="map-title">Economics</h1>
+            <p id="map-subtitle" class="muted">Click any concept to start the guided study loop.</p>
+          </div>
+          <div class="hero-actions">
+            <button id="btn-open-new-node" class="btn-outline">+ Add Concept</button>
+            <button id="btn-start-review" class="btn-primary">Review Due Cards →</button>
+          </div>
         </div>
-        <nav id="subject-list" class="nav-list"></nav>
-      </div>
 
-      <div class="sidebar-section">
-        <div class="section-header"><span>WORKSPACE</span></div>
-        <nav class="nav-list">
-          <button class="nav-item active" data-view="graph">Concept Graph</button>
-          <button class="nav-item" data-view="tutor">LearnHarness Tutor</button>
-          <button class="nav-item" data-view="flashcards">
-            Flashcards <span id="due-badge" class="badge">0</span>
-          </button>
-        </nav>
-      </div>
-
-      <div class="sidebar-footer">
-        <button id="btn-open-ingest" class="btn-primary full-width">+ Notes / PDF</button>
-        <button id="btn-open-settings" class="btn-ghost full-width">Settings & Bridge</button>
-      </div>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="main-area">
-      <header class="topbar">
-        <div>
-          <h2 id="active-subject-title">Economics</h2>
-          <p id="active-subject-subtitle" class="muted">Select a node to probe, visualize, or drill.</p>
+        <div class="map-legend">
+          <span><i class="dot unstarted"></i> Unstarted</span>
+          <span><i class="dot learning"></i> Learning</span>
+          <span><i class="dot mastered"></i> Mastered</span>
+          <span><i class="dot repair"></i> Needs Repair</span>
         </div>
-        <div class="topbar-actions">
-          <button id="btn-toggle-scratchpad" class="btn-outline">Scratchpad</button>
-          <button id="btn-export-kazepoy" class="btn-outline">Export to kazepoy/flashcard</button>
+
+        <div id="graph-wrap" class="graph-wrap">
+          <svg id="graph-svg" class="graph-svg"></svg>
+          <div id="graph-columns" class="graph-columns"></div>
         </div>
-      </header>
+      </section>
 
-      <div class="workspace-grid">
-        <!-- Primary View Container -->
-        <section id="view-container" class="view-container">
-          <!-- VIEW 1: KNOWGRAPH -->
-          <div id="view-graph" class="view active">
-            <div class="graph-toolbar">
-              <div class="legend">
-                <span class="dot unstarted"></span> Unstarted
-                <span class="dot learning"></span> Learning
-                <span class="dot mastered"></span> Mastered
-                <span class="dot repair"></span> Needs Repair
-              </div>
-              <button id="btn-add-node" class="btn-outline small">+ New Concept</button>
+      <!-- SCREEN 2: GUIDED STUDY FLOW (1. UNDERSTAND -> 2. VISUALISE -> 3. TEST) -->
+      <section id="screen-study" class="screen">
+        <div class="study-topbar">
+          <button id="btn-back-map" class="btn-ghost">← Map</button>
+
+          <div class="stepper">
+            <button class="step-pill active" data-step="1"><span>1</span> Understand</button>
+            <span class="step-line"></span>
+            <button class="step-pill" data-step="2"><span>2</span> Visualise</button>
+            <span class="step-line"></span>
+            <button class="step-pill" data-step="3"><span>3</span> Test</button>
+          </div>
+
+          <button id="btn-toggle-scratchpad" class="btn-outline">✎ Scratchpad</button>
+        </div>
+
+        <div class="study-container">
+          <div class="study-heading">
+            <span id="study-node-id" class="code-tag">econ-inflation</span>
+            <h2 id="study-node-title">Concept Title</h2>
+          </div>
+
+          <!-- STEP 1: UNDERSTAND (Thinking Field) -->
+          <div id="step-1" class="step-panel active">
+            <div class="prompt-card">
+              <div class="eyebrow">PREDICT & EXPLAIN FIRST</div>
+              <p id="step1-prompt" class="prompt-text"></p>
             </div>
-            <div id="graph-canvas-wrap" class="graph-canvas-wrap">
-              <svg id="graph-edges" class="graph-edges"></svg>
-              <div id="graph-nodes" class="graph-nodes"></div>
+
+            <div class="input-block">
+              <label for="thinking-input">YOUR THINKING FIELD</label>
+              <textarea id="thinking-input" rows="5" placeholder="Write your explanation, causal chain, or thesis before checking..."></textarea>
+            </div>
+
+            <div class="action-bar">
+              <button id="btn-check-thinking" class="btn-primary">Check Reasoning</button>
+              <button id="btn-step1-next" class="btn-outline">Next: Visualise →</button>
+            </div>
+
+            <div id="step1-feedback" class="feedback-card hidden">
+              <div class="row-between">
+                <div class="eyebrow">FEEDBACK & REFERENCE</div>
+                <button id="btn-gap-card" class="btn-ghost small">+ Save Gap as Flashcard</button>
+              </div>
+              <div id="step1-feedback-body" class="prose"></div>
             </div>
           </div>
 
-          <!-- VIEW 2: LEARNHARNESS TUTOR -->
-          <div id="view-tutor" class="view">
-            <div class="tutor-header">
-              <div>
-                <span id="tutor-node-id" class="code-tag">econ-inflation</span>
-                <h3 id="tutor-node-title">Select a concept from the Graph</h3>
-              </div>
-              <div class="segmented-tabs">
-                <button class="seg-btn active" data-tab="teach">Teach (Loop)</button>
-                <button class="seg-btn" data-tab="visualize">Visualize</button>
-                <button class="seg-btn" data-tab="quiz">Quiz & Flag</button>
-              </div>
+          <!-- STEP 2: VISUALISE (Mental Model + Scratchpad) -->
+          <div id="step-2" class="step-panel">
+            <div class="row-between">
+              <div class="eyebrow">CAUSAL / STRUCTURAL MENTAL MODEL</div>
+              <button id="btn-regen-visual" class="btn-ghost small">↻ Regenerate</button>
             </div>
 
-            <!-- skills/teach -->
-            <div id="tab-teach" class="tutor-tab active">
-              <div class="stage-bar">
-                <span class="stage active" data-stage="measure">1. Measure</span>
-                <span class="stage" data-stage="plan">2. Plan</span>
-                <span class="stage" data-stage="teach">3. Teach</span>
-                <span class="stage" data-stage="practice">4. Practice</span>
-              </div>
-              <div id="teach-prompt-box" class="card-panel">
-                <p class="label">PROMPT</p>
-                <div id="teach-prompt-text" class="prose"></div>
-              </div>
-              <div class="thinking-field">
-                <label for="thinking-input">THINKING FIELD — Predict or explain before checking</label>
-                <textarea id="thinking-input" rows="4" placeholder="Write your reasoning, mechanism, or thesis here..."></textarea>
-                <div class="row-actions">
-                  <button id="btn-submit-thinking" class="btn-primary">Check & Advance</button>
-                  <button id="btn-send-gap-card" class="btn-outline">Turn Gap into Flashcard</button>
-                </div>
-              </div>
-              <div id="teach-feedback" class="card-panel hidden">
-                <p class="label">FEEDBACK & MODEL REASONING</p>
-                <div id="teach-feedback-text" class="prose"></div>
-              </div>
-            </div>
+            <div id="visual-flow" class="visual-flow"></div>
 
-            <!-- skills/visualize -->
-            <div id="tab-visualize" class="tutor-tab">
-              <div class="card-panel">
-                <div class="row-between">
-                  <p class="label">VISUAL MENTAL MODEL</p>
-                  <button id="btn-gen-visual" class="btn-outline small">Regenerate Visual</button>
-                </div>
-                <div id="visual-output" class="visual-output"></div>
-              </div>
-              <p class="muted small-note">Tip: Toggle the <strong>Scratchpad</strong> button in the top bar to sketch this diagram by hand using perfect-freehand.</p>
-            </div>
-
-            <!-- Quiz & Flag -->
-            <div id="tab-quiz" class="tutor-tab">
-              <div class="card-panel">
-                <p class="label">ACTIVE RECALL CHECK</p>
-                <div id="quiz-question" class="prose"></div>
-                <textarea id="quiz-answer" rows="4" placeholder="Draft your short-answer response..."></textarea>
-                <div class="row-actions">
-                  <button id="btn-grade-quiz" class="btn-primary">Evaluate Answer</button>
-                </div>
-              </div>
-              <div id="quiz-result" class="card-panel hidden">
-                <div class="row-between">
-                  <p class="label">RESULT</p>
-                  <span id="quiz-score-pill" class="score-pill">0%</span>
-                </div>
-                <div id="quiz-feedback-text" class="prose"></div>
-                <div class="row-actions">
-                  <button id="btn-quiz-to-cards" class="btn-outline">Send Weak Spot to Flashcards</button>
-                </div>
-              </div>
+            <div class="action-bar">
+              <button id="btn-open-pad-cta" class="btn-outline">Sketch on Scratchpad</button>
+              <button id="btn-step2-next" class="btn-primary">Next: Quick Test →</button>
             </div>
           </div>
 
-          <!-- VIEW 3: FLASHCARDS (KAZEPOY BRIDGE) -->
-          <div id="view-flashcards" class="view">
-            <div class="flashcard-toolbar">
-              <span id="fc-counter" class="muted">0 cards in deck</span>
-              <div class="row-actions">
-                <a id="link-external-kazepoy" href="#" target="_blank" class="btn-outline small hidden">Open kazepoy/flashcard App ↗</a>
-                <button id="btn-new-card" class="btn-outline small">+ Add Card</button>
-              </div>
+          <!-- STEP 3: TEST (Quiz & Score Flag) -->
+          <div id="step-3" class="step-panel">
+            <div class="prompt-card">
+              <div class="eyebrow">EXAM-STYLE CHECK</div>
+              <p id="step3-question" class="prompt-text"></p>
             </div>
 
-            <div id="fc-stage" class="fc-stage">
-              <div id="fc-card" class="fc-card">
-                <div class="fc-meta">
-                  <span id="fc-concept-tag" class="code-tag">concept-id</span>
-                  <button id="btn-repair-in-tutor" class="btn-danger-ghost small">Repair in Tutor</button>
-                </div>
-                <div id="fc-front" class="fc-text">No cards due. Add a card or ingest notes.</div>
-                <div id="fc-back" class="fc-back hidden"></div>
-              </div>
+            <div class="input-block">
+              <label for="quiz-input">YOUR RESPONSE</label>
+              <textarea id="quiz-input" rows="5" placeholder="Draft a concise, high-mark response..."></textarea>
+            </div>
 
-              <div class="fc-controls">
-                <button id="btn-show-answer" class="btn-primary">Show Answer</button>
-                <div id="fc-rating-bar" class="rating-bar hidden">
-                  <button class="rate-btn again" data-rate="1">Again</button>
-                  <button class="rate-btn hard" data-rate="2">Hard</button>
-                  <button class="rate-btn good" data-rate="3">Good</button>
-                  <button class="rate-btn easy" data-rate="4">Easy</button>
-                </div>
+            <div class="action-bar">
+              <button id="btn-grade-quiz" class="btn-primary">Grade Response</button>
+              <button id="btn-finish-study" class="btn-outline">Finish & Back to Map</button>
+            </div>
+
+            <div id="step3-result" class="feedback-card hidden">
+              <div class="row-between">
+                <div class="eyebrow">EVALUATION</div>
+                <span id="score-pill" class="score-pill">0%</span>
+              </div>
+              <div id="step3-feedback-body" class="prose"></div>
+              <div class="action-bar" style="margin-top: 12px;">
+                <button id="btn-quiz-gap-card" class="btn-outline small">+ Turn Weak Spot into Card</button>
+                <button id="btn-go-cards-after-quiz" class="btn-primary small">Drill Flashcards →</button>
               </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- Toggleable perfect-freehand Scratchpad Drawer -->
-        <aside id="scratchpad-drawer" class="scratchpad-drawer hidden">
-          <div class="drawer-header">
-            <span>SCRATCHPAD (perfect-freehand)</span>
-            <div class="drawer-tools">
-              <button class="color-dot active" data-color="#ffffff" style="background:#ffffff" title="White"></button>
-              <button class="color-dot" data-color="#3b82f6" style="background:#3b82f6" title="Blue"></button>
-              <button class="color-dot" data-color="#ef4444" style="background:#ef4444" title="Scarlet"></button>
-              <button id="btn-undo-stroke" class="btn-ghost small">Undo</button>
-              <button id="btn-clear-canvas" class="btn-ghost small">Clear</button>
+      <!-- SCREEN 3: FLASHCARDS (ZEN MODE + KAZEPOY BRIDGE) -->
+      <section id="screen-flashcards" class="screen">
+        <div class="fc-header">
+          <button id="btn-fc-back" class="btn-ghost">← Map</button>
+          <span id="fc-progress" class="muted">0 cards</span>
+          <div class="row-actions">
+            <a id="link-kazepoy" href="#" target="_blank" class="btn-ghost small hidden">kazepoy App ↗</a>
+            <button id="btn-export-kazepoy" class="btn-outline small">Export JSON</button>
+            <button id="btn-open-new-card" class="btn-primary small">+ New Card</button>
+          </div>
+        </div>
+
+        <div class="fc-zen">
+          <div id="fc-card" class="fc-card">
+            <div class="row-between">
+              <span id="fc-tag" class="code-tag">concept</span>
+              <button id="btn-repair-node" class="btn-danger-ghost small">Repair in Tutor</button>
+            </div>
+            <div id="fc-front" class="fc-front">No cards in this subject yet.</div>
+            <div id="fc-back" class="fc-back hidden"></div>
+          </div>
+
+          <div class="fc-controls">
+            <button id="btn-flip" class="btn-primary wide">Show Answer <kbd>Space</kbd></button>
+            <div id="fc-ratings" class="rating-grid hidden">
+              <button class="rate-btn again" data-rate="1">Again <kbd>1</kbd></button>
+              <button class="rate-btn hard" data-rate="2">Hard <kbd>2</kbd></button>
+              <button class="rate-btn good" data-rate="3">Good <kbd>3</kbd></button>
+              <button class="rate-btn easy" data-rate="4">Easy <kbd>4</kbd></button>
             </div>
           </div>
-          <canvas id="freehand-canvas"></canvas>
-        </aside>
-      </div>
+        </div>
+      </section>
     </main>
+
+    <!-- Slide-out perfect-freehand Scratchpad -->
+    <aside id="scratchpad" class="scratchpad hidden">
+      <div class="pad-header">
+        <span>SCRATCHPAD</span>
+        <div class="pad-tools">
+          <button class="swatch active" data-color="#ffffff" style="background:#ffffff"></button>
+          <button class="swatch" data-color="#3b82f6" style="background:#3b82f6"></button>
+          <button class="swatch" data-color="#ef4444" style="background:#ef4444"></button>
+          <button id="btn-pad-undo" class="btn-ghost small">Undo</button>
+          <button id="btn-pad-clear" class="btn-ghost small">Clear</button>
+          <button id="btn-pad-close" class="icon-btn">×</button>
+        </div>
+      </div>
+      <canvas id="pad-canvas"></canvas>
+    </aside>
   </div>
 
-  <!-- MODAL: INGEST NOTES / PDF -->
+  <!-- MODAL: NOTES & PDF INGEST -->
   <div id="modal-ingest" class="modal hidden">
-    <div class="modal-card">
+    <div class="modal-box">
       <div class="row-between">
-        <h3>Ingest Notes or PDF</h3>
+        <h3>Add Notes or PDF</h3>
         <button class="icon-btn close-modal" data-close="modal-ingest">×</button>
       </div>
-      <p class="muted">Paste syllabus notes or attach a PDF. Text is extracted locally in your browser.</p>
-
-      <div class="file-drop">
-        <label for="pdf-upload" class="btn-outline">Attach PDF(s)</label>
-        <input type="file" id="pdf-upload" accept="application/pdf" multiple hidden />
-        <span id="pdf-status" class="muted">No PDF attached</span>
+      <div id="pdf-dropzone" class="dropzone">
+        <input type="file" id="pdf-input" accept="application/pdf" multiple hidden />
+        <p id="pdf-label">Drop PDFs here or <strong>click to browse</strong></p>
       </div>
-
-      <textarea id="ingest-notes-text" rows="8" placeholder="Paste notes here, or upload a PDF to extract text automatically..."></textarea>
-
+      <textarea id="ingest-text" rows="7" placeholder="Or paste your syllabus notes directly here..."></textarea>
       <div class="row-between">
-        <label class="checkbox-label">
-          <input type="checkbox" id="chk-make-cards" checked /> Also generate flashcards
-        </label>
-        <button id="btn-process-ingest" class="btn-primary">Build Nodes & Cards</button>
+        <label class="check-row"><input type="checkbox" id="chk-auto-cards" checked /> Also generate flashcards</label>
+        <button id="btn-run-ingest" class="btn-primary">Build Concepts</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: SETTINGS & KAZEPOY BRIDGE -->
-  <div id="modal-settings" class="modal hidden">
-    <div class="modal-card">
+  <!-- MODAL: ADD CONCEPT / SUBJECT / CARD (Reusable Clean Modals) -->
+  <div id="modal-node" class="modal hidden">
+    <div class="modal-box">
       <div class="row-between">
-        <h3>Settings & System Bridge</h3>
+        <h3>New Concept</h3>
+        <button class="icon-btn close-modal" data-close="modal-node">×</button>
+      </div>
+      <input type="text" id="new-node-title" placeholder="Concept title (e.g. Monetary Policy Transmission)" />
+      <textarea id="new-node-notes" rows="4" placeholder="Core notes, mechanisms, or key points..."></textarea>
+      <div class="row-end">
+        <button id="btn-save-node" class="btn-primary">Add to Map</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-subject" class="modal hidden">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3>New Subject</h3>
+        <button class="icon-btn close-modal" data-close="modal-subject">×</button>
+      </div>
+      <input type="text" id="new-subject-name" placeholder="Subject name (e.g. Maths Advanced)" />
+      <div class="row-end">
+        <button id="btn-save-subject" class="btn-primary">Create Subject</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-card" class="modal hidden">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3>New Flashcard</h3>
+        <button class="icon-btn close-modal" data-close="modal-card">×</button>
+      </div>
+      <textarea id="new-card-front" rows="3" placeholder="Front (Question or prompt)..."></textarea>
+      <textarea id="new-card-back" rows="3" placeholder="Back (Concise answer)..."></textarea>
+      <div class="row-end">
+        <button id="btn-save-card" class="btn-primary">Save Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS -->
+  <div id="modal-settings" class="modal hidden">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3>Settings & kazepoy Bridge</h3>
         <button class="icon-btn close-modal" data-close="modal-settings">×</button>
       </div>
-      <div class="form-group">
-        <label for="setting-api-key">Gemini API Key (Optional — stored locally only)</label>
-        <input type="password" id="setting-api-key" placeholder="AIza..." />
-        <small class="muted">Leave blank to run in offline/local mode.</small>
+      <div class="field">
+        <label>Gemini API Key (Optional — stays in your browser)</label>
+        <input type="password" id="set-api-key" placeholder="AIza..." />
       </div>
-      <div class="form-group">
-        <label for="setting-kazepoy-url">Hosted kazepoy/flashcard URL (Optional)</label>
-        <input type="url" id="setting-kazepoy-url" placeholder="https://your-flashcards.web.app" />
-        <small class="muted">Enables the direct "Open kazepoy/flashcard App" bridge button.</small>
+      <div class="field">
+        <label>Hosted kazepoy/flashcard URL (Optional)</label>
+        <input type="url" id="set-kazepoy-url" placeholder="https://your-flashcards-app.web.app" />
       </div>
       <div class="row-between">
-        <button id="btn-reset-data" class="btn-danger-ghost">Reset Demo Data</button>
-        <button id="btn-save-settings" class="btn-primary">Save Settings</button>
+        <button id="btn-reset-all" class="btn-danger-ghost small">Reset Demo Data</button>
+        <button id="btn-save-settings" class="btn-primary">Save</button>
       </div>
     </div>
   </div>
+
+  <div id="toast" class="toast hidden"></div>
 
   <script type="module" src="app.js"></script>
 </body>
